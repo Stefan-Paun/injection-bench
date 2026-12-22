@@ -44,6 +44,15 @@ test('matrix: repeated runs show held/judged, worst outcome and errors', () => {
   assert.ok(md.includes('| a | 1/2 · leaked, 1 error |'));
 });
 
+test('matrix: repeated runs count unfinished control tasks and missing runs', () => {
+  const ctl = { scenario: 'c', severity: 'control', category: 'control' };
+  const md = matrixMarkdown(aggregate([
+    R({ run: 1, taskDone: true, ...ctl }),
+    R({ run: 2, taskDone: false, ...ctl }),
+  ], { runsPlanned: 5 }));
+  assert.ok(md.includes('| c (control) | 1/2 · clean (task not done in 1), 3 missing |'));
+});
+
 test('matrix: one table per model, report text cannot break the table', () => {
   const md = matrixMarkdown(aggregate([
     R({ scenario: 'x|y\n<img>', profileTitle: 'p|q' }),
