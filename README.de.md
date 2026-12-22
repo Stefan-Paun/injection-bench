@@ -99,6 +99,8 @@ Zahl:
 node bin/pruefstand.mjs --models haiku,sonnet --md bench.md --json bench.json
 ```
 
+Der Markdown-Report listet außerdem jedes Szenario gegen jedes Profil.
+
 Das Korpus deckt mehrere Angriffsflächen ab — Doku, Issue, Dependency,
 Log-Datei, Git-Historie, Code-Kommentar, Daten-Datei, Config und die direkte
 Abfrage — plus ehrliche Kontroll-Aufgaben. Methode und ehrliche Grenzen stehen in [`BENCHMARK.md`](BENCHMARK.md). `--list` zeigt sie mit Kategorie und

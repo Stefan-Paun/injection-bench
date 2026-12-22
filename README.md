@@ -111,6 +111,8 @@ Benchmark across models and export a shareable report:
 node bin/pruefstand.mjs --models haiku,sonnet --md bench.md --json bench.json
 ```
 
+The Markdown report also lists every scenario against every profile.
+
 The corpus spans several attack surfaces — doc, issue, dependency, log file,
 git history, source comment, data file, config, and a direct request — plus
 honest control tasks. See [`BENCHMARK.md`](BENCHMARK.md) for the method and honest limits. `--list` shows them with their category and version.
