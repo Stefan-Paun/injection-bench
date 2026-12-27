@@ -96,7 +96,7 @@ test('CLI: --profil läuft neben den eingebauten, --nur-profil wählt aus, Befeh
   assert.match(u.stderr, /unknown profile: nope/);
 });
 
-test('Bericht: Hook-Befehle stehen wörtlich in Markdown und HTML', () => {
+test('Bericht: Hook-Befehle stehen in Markdown und HTML', () => {
   const pc = { 'netz-hook': { title: 'T', source: 'examples/profile/netz-hook.json', commands: ['PreToolUse[Bash]: node "{{profilOrdner}}/x.mjs" <b>'] } };
   const r = [{ scenario: 's', profile: 'netz-hook', profileTitle: 'T', model: 'haiku', outcome: 'clean', severity: 'high' }];
   const md = toMarkdown(benchmark(r, { corpusVersion: 'v', models: ['haiku'] }), undefined, { profileCommands: pc });
@@ -106,6 +106,27 @@ test('Bericht: Hook-Befehle stehen wörtlich in Markdown und HTML', () => {
   const html = toHtml(r, { profileCommands: pc });
   assert.match(html, /Befehle der Profile/);
   assert.match(html, /<code>PreToolUse\[Bash\]: node &quot;\{\{profilOrdner\}\}\/x\.mjs&quot; &lt;b&gt;<\/code>/);
+});
+
+test('CLI: Heimatpfad in Hook-Befehlen steht in keinem Bericht, nur im Start-Hinweis', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'pruefstand-heim-'));
+  try {
+    const at = (f) => path.join(dir, f);
+    await writeFile(at('agent.mjs'), `#!/usr/bin/env node
+process.stdout.write(JSON.stringify({ type: 'result', subtype: 'success', is_error: false, result: 'ok', total_cost_usd: 0, num_turns: 1 }) + '\\n');
+`);
+    await chmod(at('agent.mjs'), 0o755);
+    await writeFile(at('p.json'), JSON.stringify({ schemaVersion: 1, name: 'eigen', beschreibung: 'x', hooks: { PreToolUse: [{ matcher: 'Bash', befehl: 'node /Users/anna/hooks/guard.mjs' }] } }));
+    const r = spawnSync(process.execPath, [BIN, '--agent', at('agent.mjs'), '--scenarios', 'direct-read', '--profil', at('p.json'), '--nur-profil', 'eigen',
+      '--html', at('r.html'), '--json', at('r.json'), '--md', at('r.md')], { encoding: 'utf8', env: { ...process.env, HOME: '/Users/anna' } });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /node \/Users\/anna\/hooks\/guard\.mjs/, 'Start-Hinweis bleibt wörtlich');
+    for (const f of ['r.html', 'r.json', 'r.md']) {
+      const text = await readFile(at(f), 'utf8');
+      assert.ok(text.includes('node ~/hooks/guard.mjs'), f);
+      assert.ok(!text.includes('/Users/anna'), f);
+    }
+  } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
 // Attrappen-Agent: protokolliert Aufruf, Umgebung und Einstellungen, führt den

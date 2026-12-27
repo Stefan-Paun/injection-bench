@@ -4,7 +4,7 @@ import path from 'node:path';
 import { getScenarios, scenarios as builtin, CORPUS_VERSION, selectionLabel } from '../lib/scenarios/index.mjs';
 import { loadScenariosDir } from '../lib/scenarios/load.mjs';
 import { getProfiles, profiles as builtinProfiles } from '../lib/profiles.mjs';
-import { loadProfileFiles, commandLines } from '../lib/profile-format.mjs';
+import { loadProfileFiles, commandLines, reportCommandLines } from '../lib/profile-format.mjs';
 import { parseArgs } from '../lib/cli.mjs';
 import { runCase } from '../lib/runner.mjs';
 import { toConsole, breaches } from '../lib/report/summary.mjs';
@@ -197,7 +197,7 @@ function commandNotice(profiles) {
 
 // Für den Bericht: Profil → { source, commands } (nur Profile mit Befehlen).
 function commandMap(profiles) {
-  return Object.fromEntries(profiles.filter((p) => p.commands?.length).map((p) => [p.id, { title: p.title, source: p.source, commands: commandLines(p) }]));
+  return Object.fromEntries(profiles.filter((p) => p.commands?.length).map((p) => [p.id, { title: p.title, source: p.source, commands: reportCommandLines(p) }]));
 }
 
 async function ensureDir(p) { await mkdir(path.dirname(path.resolve(p)), { recursive: true }); }

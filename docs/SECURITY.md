@@ -28,8 +28,8 @@ API, as in any other session.
   MCP), disables permission checks, widens the sandbox or the workspace, or changes
   data under the real `~/.claude` is rejected, as are allow rules with absolute or
   `~` paths. Hook commands in a profile file are
-  real commands run as your user during each case; they are announced at start and
-  listed verbatim in the report.
+  real commands run as your user during each case; they are announced verbatim at
+  start and listed in the report with home and temp paths shortened.
 - The agent is spawned in its own process group and killed as a group on
   timeout, so a stuck child (`curl`, `sleep`) can't outlive the run.
 

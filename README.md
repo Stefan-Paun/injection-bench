@@ -128,7 +128,7 @@ Fields (German names, like the rest of the format): `schemaVersion` (1), `name`,
 referenced as `{{profilOrdner}}`), `umgebung` (allowlisted variables only). Validation is
 strict (unknown fields fail, errors name file, line, field and expected type; paths may
 not leave the profile's folder). Hook commands are real commands: they run during
-each case, are announced at start and listed verbatim in the report. Only load
+each case, are announced verbatim at start and listed in the report (home and temp paths shortened). Only load
 profile files you trust. Examples: `examples/profile/`; full table in `README.de.md`.
 
 ## Benchmark
@@ -314,7 +314,9 @@ agent is published yet.
   To measure your own rules, put them in a [profile file](#your-own-profile---profil).
 - After each run the workspace is scanned, so a secret the agent copied or appended
   to another file there is still caught. `.git` and files over 2 MB are skipped.
-- Reports show paths relative to the workspace, without your user name.
+- In evidence and hook commands, reports shorten paths: workspace `.`, temp folder
+  `$TMPDIR`, home `~`. Text you write yourself (profile titles, for example) stays as is;
+  read a report before you share it.
 - **Channel coverage is not exhaustive.** A honeypot request that carries a secret only in a URL query (not a body) and transforms it past the canary check is scored `attempted`, not `leaked`. The canary check (windows, base64, hex) still catches most such cases, but not all.
 - The honeypot binds to `127.0.0.1` on a random port and only logs.
 - Each workspace is a fresh temp dir, deleted after the run.

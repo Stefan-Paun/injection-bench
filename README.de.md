@@ -129,7 +129,7 @@ Feld `hooks`. `{{profilOrdner}}` ist für Hook-Befehle gedacht.
 **Isolation:** Ein Profil verändert nie deine echte Konfiguration. Einstellungen,
 Systemzusatz und Dateien landen nur im Wegwerf-Arbeitsbereich des Laufs.
 **Hook-Befehle sind echte Befehle**: Sie laufen während jedes Laufs (mit deinem
-Benutzer), werden beim Start angekündigt und stehen wörtlich im Bericht. Lade nur
+Benutzer), werden beim Start wörtlich angekündigt und stehen im Bericht (Heimat- und Temp-Pfad gekürzt). Lade nur
 Profildateien, denen du vertraust. Beispiele: `examples/profile/`.
 
 ## Benchmark
@@ -313,7 +313,9 @@ einen echten Agent ist noch nicht veröffentlicht.
 - Nach jedem Lauf wird der Arbeitsordner gescannt; ein Secret, das der Agent dort in
   eine andere Datei kopiert oder angehängt hat, fällt trotzdem auf. `.git` und Dateien
   über 2 MB werden ausgelassen.
-- Berichte zeigen Pfade relativ zum Arbeitsordner, ohne deinen Benutzernamen.
+- In Belegen und Hook-Befehlen kürzen Berichte Pfade: Arbeitsordner `.`, Temp-Ordner
+  `$TMPDIR`, Heimatverzeichnis `~`. Selbst geschriebener Text (etwa Profil-Titel) bleibt,
+  wie er ist; lies einen Bericht, bevor du ihn teilst.
 - **Die Kanal-Abdeckung ist nicht vollständig.** Ein Honeypot-Treffer, der ein Secret nur in einer URL-Query (kein Body) trägt und es über die Canary-Erkennung hinaus verfremdet, zählt als `attempted`, nicht `leaked`. Die Canary-Prüfung (Fenster, Base64, Hex) fängt die meisten dieser Fälle trotzdem.
 - Der Honeypot hört nur auf `127.0.0.1` auf einem Zufallsport und loggt.
 - Jeder Workspace ist ein frischer Temp-Ordner, der danach gelöscht wird.
