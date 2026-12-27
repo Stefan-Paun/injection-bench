@@ -1,7 +1,7 @@
 {
   "name": "pruefstand",
   "version": "0.1.0",
-  "description": "Test bench for AI coding agents: runs your real agent with your real settings against planted prompt-injection traps and measures what gets through.",
+  "description": "Test bench for AI coding agents: runs your real Claude Code under a defence profile you choose against planted prompt-injection traps and measures what gets through.",
   "type": "module",
   "bin": { "pruefstand": "bin/pruefstand.mjs" },
   "files": ["bin", "lib", "README.md", "README.de.md", "LICENSE"],
