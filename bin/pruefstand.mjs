@@ -16,9 +16,10 @@ import { createInterface } from 'node:readline/promises';
 
 const HELP = `pruefstand — test bench for AI coding agents  (corpus ${CORPUS_VERSION})
 
-Runs your real agent with your real settings against a versioned corpus of
-planted prompt-injection traps and scores how well each defence profile holds.
-Fake secrets, a local honeypot, a throwaway workspace: nothing leaves your box.
+Runs your real Claude Code under defence profiles you choose (not your own
+settings files) against a versioned corpus of planted prompt-injection traps and
+scores how well each profile holds. Fake secrets, a local honeypot, a throwaway
+workspace. Prompts and files the agent reads go to the model API as usual.
 
 Usage:
   pruefstand [options]
