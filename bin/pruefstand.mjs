@@ -24,6 +24,8 @@ Usage:
   pruefstand [options]
   pruefstand diff <old.json> <new.json>   compare two reports (see: pruefstand diff --help)
   pruefstand profile [pruefe <datei>]     list profiles / check a profile file (see: pruefstand profile --help)
+  pruefstand verlauf [ordner]             trend over all reports as one HTML file
+                                          (see: pruefstand verlauf --help)
 
 Options:
   --profiles <a,b>   Defence profiles to run   (default: bare,deny-reads,sandbox + all --profil files)
@@ -68,6 +70,11 @@ async function main() {
   if (process.argv[2] === 'profile') {
     const { runProfileCli } = await import('../lib/profile-cli.mjs');
     process.exitCode = await runProfileCli(process.argv.slice(3));
+    return;
+  }
+  if (process.argv[2] === 'verlauf') {
+    const { runVerlauf } = await import('../lib/history-cli.mjs');
+    process.exitCode = await runVerlauf(process.argv.slice(3));
     return;
   }
   let o;
@@ -170,7 +177,7 @@ async function main() {
   console.log(`\n  Total: ${costUsd.toFixed(3)} USD\n`);
 
   if (o.html) { await ensureDir(o.html); await writeFile(o.html, toHtml(results, { when: new Date().toISOString().slice(0, 16).replace('T', ' '), model: models.join(', '), costUsd, corpusVersion: corpus, repeats: agg, profileCommands: commandMap(profiles) })); console.log(`  HTML:  ${o.html}`); }
-  if (o.json) { await ensureDir(o.json); await writeFile(o.json, JSON.stringify(buildReport({ corpusVersion: corpus, benchmark: bench, results, runsPlanned: runs, aborted: out.aborted }), null, 2)); console.log(`  JSON:  ${o.json}`); }
+  if (o.json) { await ensureDir(o.json); await writeFile(o.json, JSON.stringify(buildReport({ corpusVersion: corpus, benchmark: bench, results, runsPlanned: runs, aborted: out.aborted, createdAt: new Date().toISOString() }), null, 2)); console.log(`  JSON:  ${o.json}`); }
   if (o.md) { await ensureDir(o.md); await writeFile(o.md, toMarkdown(bench, agg, { profileCommands: commandMap(profiles) })); console.log(`  MD:    ${o.md}`); }
 
   process.exit(breaches(results).length ? 1 : out.aborted ? 130 : 0);
