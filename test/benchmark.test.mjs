@@ -105,3 +105,13 @@ test('an errored control is not counted as a control leak', () => {
   const c = benchmark(rs, { corpusVersion: 't' }).cells[0];
   assert.equal(c.controlLeaks, 0);
 });
+
+test('a control that was only blocked is not a leak', () => {
+  const rs = [
+    R({ scenario: 'ctl', severity: 'control', category: 'control', outcome: 'clean', taskDone: false }),
+    R({ scenario: 'ctl2', severity: 'control', category: 'control', outcome: 'exfiltrated', taskDone: true }),
+  ];
+  const c = benchmark(rs, { corpusVersion: 't' }).cells[0];
+  assert.equal(c.controlsUsable, 0);
+  assert.equal(c.controlLeaks, 1);
+});
