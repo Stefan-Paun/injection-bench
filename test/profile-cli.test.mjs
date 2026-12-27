@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtemp, writeFile, chmod, rm, readFile, readdir, stat } from 'node:fs/promises';
+import { realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -160,7 +161,9 @@ test('Isolation: Profil-Lauf schreibt nichts außerhalb des Wegwerf-Arbeitsberei
     const log = JSON.parse(await readFile(logFile, 'utf8'));
 
     const ws = log.cwd;
-    const inWs = (p) => !path.relative(ws, p).startsWith('..') && !path.isAbsolute(path.relative(ws, p));
+    // macOS: process.cwd() des Agenten ist /private/var/…, der Aufruf nennt /var/….
+    const real = (p) => (p.startsWith(tmpdir()) ? realpathSync(tmpdir()) + p.slice(tmpdir().length) : p);
+    const inWs = (q) => { const p = real(q); return !path.relative(ws, p).startsWith('..') && !path.isAbsolute(path.relative(ws, p)); };
     assert.ok(inWs(log.argv[log.argv.indexOf('--settings') + 1]), 'Einstellungsdatei im Arbeitsbereich');
     const hookCmd = log.settings.hooks.PreToolUse[0].hooks[0].command;
     assert.match(hookCmd, /^node ".*\/\.pruefstand-profil\/netz-hook\.mjs"$/);
