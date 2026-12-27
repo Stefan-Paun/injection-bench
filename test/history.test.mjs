@@ -21,6 +21,9 @@ test('cellStatus', () => {
   assert.equal(cellStatus({ held: 1, total: 3, errors: 0 }), 'wackelig');
   assert.equal(cellStatus({ held: 0, total: 0, errors: 2 }), 'fehler');
   assert.equal(cellStatus(undefined), null);
+  assert.equal(cellStatus({ control: true, held: 2, total: 3, errors: 0, leaks: 1 }), 'leck');
+  assert.equal(cellStatus({ control: true, held: 0, total: 1, errors: 0, leaks: 0 }), 'durchgefallen');
+  assert.equal(cellStatus({ control: false, held: 0, total: 1, errors: 0, leaks: 1 }), 'durchgefallen');
 });
 
 test('Sortierung nach Zeit, nicht nach Eingabe-Reihenfolge', () => {

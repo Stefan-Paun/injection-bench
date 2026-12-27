@@ -58,6 +58,22 @@ test('Verlaufsseite: Inhalte (Trennstelle, Wechsel, Symbol + Text, Warnung)', ()
   assert.match(html, /Am häufigsten gekippt/);
 });
 
+test('Verlaufsseite: Leck in einer Kontrolle heißt „Leck“, nicht „blockiert“', () => {
+  const ctl = (outcome, taskDone) => [R('ctl', 'bare', outcome, { severity: 'control', taskDone })];
+  const html = historyToHtml(buildHistory([
+    file('2026-11-01.json', ctl('clean', true)),
+    file('2026-11-02.json', ctl('exfiltrated', true)),
+    file('2026-11-03.json', ctl('clean', false)),
+    file('2026-11-04.json', ctl('leaked', false)),
+  ]));
+  assert.match(html, /schlechter<\/b> · #1 → #2 .*?: nutzbar → Leck<\/li>/);
+  assert.match(html, /besser<\/b> · #2 → #3 .*?: Leck → blockiert<\/li>/);
+  assert.match(html, /schlechter<\/b> · #3 → #4 .*?: blockiert → Leck<\/li>/);
+  const zellen = [...html.matchAll(/<td class="st (\w+)"><span aria-hidden="true">.<\/span> ([^<]+)<\/td>/g)].map((m) => `${m[1]} ${m[2]}`);
+  // erst „Seit wann“ (Stand jetzt), dann das Raster
+  assert.deepEqual(zellen, ['bad Leck', 'ok nutzbar', 'bad Leck', 'bad blockiert', 'bad Leck']);
+});
+
 test('Diagramm: keine Linie über eine Trennstelle', () => {
   const svg = chartSvg(several());
   // bare: Bericht 1–2 verbunden (eine Polyline mit 2 Punkten), Bericht 3 ist hinter der Trennstelle allein.
